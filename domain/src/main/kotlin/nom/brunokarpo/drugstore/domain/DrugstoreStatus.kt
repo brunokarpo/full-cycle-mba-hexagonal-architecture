@@ -2,5 +2,7 @@ package nom.brunokarpo.drugstore.domain
 
 enum class DrugstoreStatus {
 	ACTIVE,
-	INACTIVE
+	INACTIVE;
+
+	fun isInactive() = this == INACTIVE
 }

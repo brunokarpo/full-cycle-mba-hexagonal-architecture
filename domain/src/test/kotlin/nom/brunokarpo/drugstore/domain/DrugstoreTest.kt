@@ -1,6 +1,7 @@
 package nom.brunokarpo.drugstore.domain
 
 import nom.brunokarpo.drugstore.domain.events.ReplacementOrderGenerated
+import nom.brunokarpo.drugstore.domain.exceptions.InactiveDrugstoreException
 import nom.brunokarpo.drugstore.domain.exceptions.InvalidMedicamentQuantityException
 import org.junit.jupiter.api.Assertions.assertEquals
 import org.junit.jupiter.api.Assertions.assertTrue
@@ -52,5 +53,17 @@ class DrugstoreTest {
 		}
 
 		assertEquals("Invalid medicament quantity. Max allowed: 500", exception.message)
+	}
+
+	@Test
+	fun `should not allow generate replacement order if drugstore status is INACTIVE`() {
+		val drugstore = Drugstore.create(status = DrugstoreStatus.INACTIVE)
+		val medicament = Medicament.create(name = "medicament", status = MedicamentStatus.COMMON)
+
+		val exception = assertThrows<InactiveDrugstoreException> {
+			drugstore.requestReplacement(medicament, 10)
+		}
+
+		assertEquals("This drugstore is inactive", exception.message)
 	}
 }
