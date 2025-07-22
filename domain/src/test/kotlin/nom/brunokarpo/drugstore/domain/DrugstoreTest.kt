@@ -1,9 +1,11 @@
 package nom.brunokarpo.drugstore.domain
 
 import nom.brunokarpo.drugstore.domain.events.ReplacementOrderGenerated
+import nom.brunokarpo.drugstore.domain.exceptions.InvalidMedicamentQuantityException
 import org.junit.jupiter.api.Assertions.assertEquals
 import org.junit.jupiter.api.Assertions.assertTrue
 import org.junit.jupiter.api.Test
+import org.junit.jupiter.api.assertThrows
 
 class DrugstoreTest {
 
@@ -38,5 +40,17 @@ class DrugstoreTest {
 			assertEquals(replacementOrder.id, this.id)
 			assertEquals(10, this.quantity)
 		}
+	}
+
+	@Test
+	fun `should not generate replacement order if quantity is above 500`() {
+		val drugstore = Drugstore.create(status = DrugstoreStatus.ACTIVE)
+		val medicament = Medicament.create(name = "medicament", status = MedicamentStatus.COMMON)
+
+		val exception = assertThrows<InvalidMedicamentQuantityException> {
+			drugstore.requestReplacement(medicament, 501)
+		}
+
+		assertEquals("Invalid medicament quantity. Max allowed: 500", exception.message)
 	}
 }

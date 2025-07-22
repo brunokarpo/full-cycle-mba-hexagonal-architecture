@@ -2,6 +2,7 @@ package nom.brunokarpo.drugstore.domain
 
 import nom.brunokarpo.drugstore.domain.commons.AggregationRoot
 import nom.brunokarpo.drugstore.domain.events.ReplacementOrderGenerated
+import nom.brunokarpo.drugstore.domain.exceptions.InvalidMedicamentQuantityException
 import java.util.UUID
 
 class Drugstore private constructor(
@@ -25,6 +26,9 @@ class Drugstore private constructor(
 	}
 
 	fun requestReplacement(medicament: Medicament, quantity: Int): ReplacementOrder {
+		if (quantity > 500) {
+			throw InvalidMedicamentQuantityException()
+		}
 		val replacementOrder = ReplacementOrder.create(medicament = medicament, quantity = quantity, drugstore = this)
 		this.recordEvent(ReplacementOrderGenerated(replacementOrder))
 		return replacementOrder
