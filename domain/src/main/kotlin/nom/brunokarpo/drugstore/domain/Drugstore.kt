@@ -14,9 +14,7 @@ class Drugstore private constructor(
 	override val id: UUID,
 ) : AggregationRoot() {
 
-	lateinit var status: DrugstoreStatus
-		private set
-
+	private lateinit var status: DrugstoreStatus
 	private lateinit var stock: Stock
 
 	companion object {
