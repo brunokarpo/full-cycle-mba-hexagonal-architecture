@@ -3,6 +3,7 @@ package nom.brunokarpo.drugstore.domain
 import nom.brunokarpo.drugstore.domain.commons.AggregationRoot
 import nom.brunokarpo.drugstore.domain.events.ReplacementOrderGenerated
 import nom.brunokarpo.drugstore.domain.exceptions.InactiveDrugstoreException
+import nom.brunokarpo.drugstore.domain.exceptions.InvalidControlledMedicamentQuantityException
 import nom.brunokarpo.drugstore.domain.exceptions.InvalidMedicamentQuantityException
 import nom.brunokarpo.drugstore.domain.exceptions.MaxReplacementRequestReachedException
 import java.time.LocalDate
@@ -28,6 +29,14 @@ class Drugstore private constructor(
 		}
 	}
 
+	fun addMedicamentToStock(medicament: Medicament, quantity: Int) {
+		stock.addMedicament(medicament, quantity)
+	}
+
+	fun getMedicamentQuantity(medicamentId: UUID): Int {
+		return stock.getMedicamentQuantity(medicamentId)
+	}
+
 	fun requestReplacement(medicament: Medicament, quantity: Int): ReplacementOrder {
 		if (status.isInactive()) {
 			throw InactiveDrugstoreException()
@@ -36,6 +45,7 @@ class Drugstore private constructor(
 			throw InvalidMedicamentQuantityException()
 		}
 		validateMaxRequestsPerDay()
+		validateControlledMedicamentStock(medicament)
 		val replacementOrder = ReplacementOrder.create(medicament = medicament, quantity = quantity, drugstore = this)
 		this.recordEvent(ReplacementOrderGenerated(replacementOrder))
 		return replacementOrder
@@ -48,11 +58,10 @@ class Drugstore private constructor(
 			?.run { throw MaxReplacementRequestReachedException() }
 	}
 
-	fun addMedicamentToStock(medicament: Medicament, quantity: Int) {
-		stock.addMedicament(medicament, quantity)
-	}
-
-	fun getMedicamentQuantity(medicamentId: UUID): Int {
-		return stock.getMedicamentQuantity(medicamentId)
+	private fun validateControlledMedicamentStock(medicament: Medicament) {
+		if (medicament.isControlled()) {
+			stock.getMedicamentQuantity(medicament.id).takeIf { it >= 20 }
+			?.run { throw InvalidControlledMedicamentQuantityException() }
+		}
 	}
 }

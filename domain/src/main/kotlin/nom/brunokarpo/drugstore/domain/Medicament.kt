@@ -6,6 +6,9 @@ import java.util.UUID
 class Medicament private constructor(
 	override val id: UUID,
 ) : Entity {
+	fun isControlled(): Boolean {
+		return status.isControlled()
+	}
 
 	lateinit var name: String
 		private set

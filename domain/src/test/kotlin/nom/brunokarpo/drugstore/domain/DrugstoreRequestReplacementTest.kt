@@ -2,11 +2,13 @@ package nom.brunokarpo.drugstore.domain
 
 import nom.brunokarpo.drugstore.domain.events.ReplacementOrderGenerated
 import nom.brunokarpo.drugstore.domain.exceptions.InactiveDrugstoreException
+import nom.brunokarpo.drugstore.domain.exceptions.InvalidControlledMedicamentQuantityException
 import nom.brunokarpo.drugstore.domain.exceptions.InvalidMedicamentQuantityException
 import nom.brunokarpo.drugstore.domain.exceptions.MaxReplacementRequestReachedException
 import org.junit.jupiter.api.Assertions.assertEquals
 import org.junit.jupiter.api.Assertions.assertTrue
 import org.junit.jupiter.api.Test
+import org.junit.jupiter.api.assertNotNull
 import org.junit.jupiter.api.assertThrows
 
 class DrugstoreRequestReplacementTest {
@@ -82,5 +84,31 @@ class DrugstoreRequestReplacementTest {
 		}
 
 		assertEquals("Max replacement request per day reached", exception.message)
+	}
+
+	@Test
+	fun `should not request controlled medicament when there is more than 20 on stock`() {
+		val drugstore = Drugstore.create(status = DrugstoreStatus.ACTIVE)
+		val medicament = Medicament.create(name = "medicament", status = MedicamentStatus.CONTROLLED)
+
+		drugstore.addMedicamentToStock(medicament, 21)
+
+		val exception = assertThrows<InvalidControlledMedicamentQuantityException> {
+			drugstore.requestReplacement(medicament, 10)
+		}
+
+		assertEquals("There are more than 20 units of this controlled medicament on stock", exception.message)
+	}
+
+	@Test
+	fun `should allow request controlled medicament when there is less than 20 on stock`() {
+		val drugstore = Drugstore.create(status = DrugstoreStatus.ACTIVE)
+		val medicament = Medicament.create(name = "medicament", status = MedicamentStatus.CONTROLLED)
+
+		drugstore.addMedicamentToStock(medicament, 19)
+
+		val replacementOrder = drugstore.requestReplacement(medicament, 10)
+
+		assertNotNull(replacementOrder)
 	}
 }
