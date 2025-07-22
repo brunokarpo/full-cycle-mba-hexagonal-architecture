@@ -8,6 +8,9 @@
   <packaging>pom</packaging>
 
   <name>drugstores</name>
+  <modules>
+    <module>domain</module>
+  </modules>
 
   <properties>
     <project.build.sourceEncoding>UTF-8</project.build.sourceEncoding>
