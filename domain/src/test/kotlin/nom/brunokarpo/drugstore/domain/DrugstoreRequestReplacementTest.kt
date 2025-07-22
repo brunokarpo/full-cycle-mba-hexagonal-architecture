@@ -5,6 +5,7 @@ import nom.brunokarpo.drugstore.domain.exceptions.InactiveDrugstoreException
 import nom.brunokarpo.drugstore.domain.exceptions.InvalidControlledMedicamentQuantityException
 import nom.brunokarpo.drugstore.domain.exceptions.InvalidMedicamentQuantityException
 import nom.brunokarpo.drugstore.domain.exceptions.MaxReplacementRequestReachedException
+import nom.brunokarpo.drugstore.domain.exceptions.MedicamentDiscontinuedException
 import org.junit.jupiter.api.Assertions.assertEquals
 import org.junit.jupiter.api.Assertions.assertTrue
 import org.junit.jupiter.api.Test
@@ -110,5 +111,17 @@ class DrugstoreRequestReplacementTest {
 		val replacementOrder = drugstore.requestReplacement(medicament, 10)
 
 		assertNotNull(replacementOrder)
+	}
+
+	@Test
+	fun `should not allow request replacement order to discontinued medicament`() {
+		val drugstore = Drugstore.create(status = DrugstoreStatus.ACTIVE)
+		val medicament = Medicament.create(name = "medicament", status = MedicamentStatus.DISCONTINUED)
+
+		val exception = assertThrows<MedicamentDiscontinuedException> {
+			drugstore.requestReplacement(medicament, 10)
+		}
+
+		assertEquals("This medicament is discontinued", exception.message)
 	}
 }

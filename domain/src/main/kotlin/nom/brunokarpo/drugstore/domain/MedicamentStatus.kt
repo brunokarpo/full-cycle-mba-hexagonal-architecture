@@ -8,4 +8,8 @@ enum class MedicamentStatus {
 	fun isControlled(): Boolean {
 		return this == CONTROLLED
 	}
+
+	fun isDiscontinued(): Boolean {
+		return this == DISCONTINUED
+	}
 }

@@ -6,6 +6,7 @@ import nom.brunokarpo.drugstore.domain.exceptions.InactiveDrugstoreException
 import nom.brunokarpo.drugstore.domain.exceptions.InvalidControlledMedicamentQuantityException
 import nom.brunokarpo.drugstore.domain.exceptions.InvalidMedicamentQuantityException
 import nom.brunokarpo.drugstore.domain.exceptions.MaxReplacementRequestReachedException
+import nom.brunokarpo.drugstore.domain.exceptions.MedicamentDiscontinuedException
 import java.time.LocalDate
 import java.util.UUID
 
@@ -46,9 +47,16 @@ class Drugstore private constructor(
 		}
 		validateMaxRequestsPerDay()
 		validateControlledMedicamentStock(medicament)
+		validateDiscontinuedMedicament(medicament)
 		val replacementOrder = ReplacementOrder.create(medicament = medicament, quantity = quantity, drugstore = this)
 		this.recordEvent(ReplacementOrderGenerated(replacementOrder))
 		return replacementOrder
+	}
+
+	private fun validateDiscontinuedMedicament(medicament: Medicament) {
+		if (medicament.isDiscontinued()) {
+			throw MedicamentDiscontinuedException()
+		}
 	}
 
 	private fun validateMaxRequestsPerDay() {
