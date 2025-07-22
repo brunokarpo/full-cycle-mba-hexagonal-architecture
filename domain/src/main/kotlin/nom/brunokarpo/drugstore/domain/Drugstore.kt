@@ -47,4 +47,12 @@ class Drugstore private constructor(
 			.takeIf { it >= 3 }
 			?.run { throw MaxReplacementRequestReachedException() }
 	}
+
+	fun addMedicamentToStock(medicament: Medicament, quantity: Int) {
+		stock.addMedicament(medicament, quantity)
+	}
+
+	fun getMedicamentQuantity(medicamentId: UUID): Int {
+		return stock.getMedicamentQuantity(medicamentId)
+	}
 }

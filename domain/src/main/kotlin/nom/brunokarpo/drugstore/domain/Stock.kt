@@ -15,4 +15,21 @@ class Stock private constructor(override val id: UUID) : Entity {
 			this.items = items.toMutableSet()
 		}
 	}
+
+	fun addMedicament(medicament: Medicament, quantity: Int) {
+		items.firstOrNull {
+			it.medicament.id == medicament.id
+		}?.addQuantity(quantity) ?: items.add(
+			Item.create(
+				medicament = medicament,
+				quantity = quantity
+			)
+		)
+	}
+
+	fun getMedicamentQuantity(medicamentId: UUID): Int {
+		return items.firstOrNull {
+			it.medicament.id == medicamentId
+		}?.quantity ?: 0
+	}
 }

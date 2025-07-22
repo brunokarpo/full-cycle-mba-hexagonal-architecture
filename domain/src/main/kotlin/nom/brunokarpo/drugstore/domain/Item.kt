@@ -22,4 +22,8 @@ class Item private constructor(
 			}
 		}
 	}
+
+	fun addQuantity(quantity: Int) {
+		this.quantity += quantity
+	}
 }
