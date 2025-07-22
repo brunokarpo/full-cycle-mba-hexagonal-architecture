@@ -3,6 +3,7 @@ package nom.brunokarpo.drugstore.domain
 import nom.brunokarpo.drugstore.domain.events.ReplacementOrderGenerated
 import nom.brunokarpo.drugstore.domain.exceptions.InactiveDrugstoreException
 import nom.brunokarpo.drugstore.domain.exceptions.InvalidMedicamentQuantityException
+import nom.brunokarpo.drugstore.domain.exceptions.MaxReplacementRequestReachedException
 import org.junit.jupiter.api.Assertions.assertEquals
 import org.junit.jupiter.api.Assertions.assertTrue
 import org.junit.jupiter.api.Test
@@ -65,5 +66,21 @@ class DrugstoreTest {
 		}
 
 		assertEquals("This drugstore is inactive", exception.message)
+	}
+
+	@Test
+	fun `should not request more than 3 replacement orders in the same day`() {
+		val drugstore = Drugstore.create(status = DrugstoreStatus.ACTIVE)
+		val medicament = Medicament.create(name = "medicament", status = MedicamentStatus.COMMON)
+
+		drugstore.requestReplacement(medicament, 10)
+		drugstore.requestReplacement(medicament, 10)
+		drugstore.requestReplacement(medicament, 10)
+
+		val exception = assertThrows<MaxReplacementRequestReachedException> {
+			drugstore.requestReplacement(medicament, 10)
+		}
+
+		assertEquals("Max replacement request per day reached", exception.message)
 	}
 }

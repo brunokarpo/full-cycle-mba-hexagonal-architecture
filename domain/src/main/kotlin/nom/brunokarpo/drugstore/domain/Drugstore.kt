@@ -4,6 +4,8 @@ import nom.brunokarpo.drugstore.domain.commons.AggregationRoot
 import nom.brunokarpo.drugstore.domain.events.ReplacementOrderGenerated
 import nom.brunokarpo.drugstore.domain.exceptions.InactiveDrugstoreException
 import nom.brunokarpo.drugstore.domain.exceptions.InvalidMedicamentQuantityException
+import nom.brunokarpo.drugstore.domain.exceptions.MaxReplacementRequestReachedException
+import java.time.LocalDate
 import java.util.UUID
 
 class Drugstore private constructor(
@@ -33,8 +35,16 @@ class Drugstore private constructor(
 		if (quantity > 500) {
 			throw InvalidMedicamentQuantityException()
 		}
+		validateMaxRequestsPerDay()
 		val replacementOrder = ReplacementOrder.create(medicament = medicament, quantity = quantity, drugstore = this)
 		this.recordEvent(ReplacementOrderGenerated(replacementOrder))
 		return replacementOrder
+	}
+
+	private fun validateMaxRequestsPerDay() {
+		events.filter { it is ReplacementOrderGenerated }
+			.count { it.occurredOn.toLocalDate().isEqual(LocalDate.now()) }
+			.takeIf { it >= 3 }
+			?.run { throw MaxReplacementRequestReachedException() }
 	}
 }
