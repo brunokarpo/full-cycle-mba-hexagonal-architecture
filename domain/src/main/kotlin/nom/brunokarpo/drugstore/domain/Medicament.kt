@@ -1,11 +1,11 @@
 package nom.brunokarpo.drugstore.domain
 
-import nom.brunokarpo.drugstore.domain.commons.AggregationRoot
+import nom.brunokarpo.drugstore.domain.commons.Entity
 import java.util.UUID
 
 class Medicament private constructor(
 	override val id: UUID,
-) : AggregationRoot() {
+) : Entity {
 
 	lateinit var name: String
 		private set

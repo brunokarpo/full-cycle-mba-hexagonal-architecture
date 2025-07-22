@@ -1,6 +1,7 @@
 package nom.brunokarpo.drugstore.domain
 
 import nom.brunokarpo.drugstore.domain.commons.AggregationRoot
+import nom.brunokarpo.drugstore.domain.events.ReplacementOrderGenerated
 import java.util.UUID
 
 class Drugstore private constructor(
@@ -13,7 +14,7 @@ class Drugstore private constructor(
 	private lateinit var stock: Stock
 
 	companion object {
-		fun create(id: UUID,
+		fun create(id: UUID = UUID.randomUUID(),
 		           status: DrugstoreStatus,
 				   stock: Stock = Stock.create()): Drugstore {
 			return Drugstore(id).apply {
@@ -21,5 +22,11 @@ class Drugstore private constructor(
 				this.stock = stock
 			}
 		}
+	}
+
+	fun requestReplacement(medicament: Medicament, quantity: Int): ReplacementOrder {
+		val replacementOrder = ReplacementOrder.create(medicament = medicament, quantity = quantity, drugstore = this)
+		this.recordEvent(ReplacementOrderGenerated(replacementOrder))
+		return replacementOrder
 	}
 }
