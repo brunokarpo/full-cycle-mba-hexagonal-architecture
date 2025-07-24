@@ -2,6 +2,7 @@ package nom.brunokarpo.drugstore.domain
 
 import nom.brunokarpo.drugstore.domain.commons.AggregationRoot
 import nom.brunokarpo.drugstore.domain.events.ReplacementOrderGenerated
+import nom.brunokarpo.drugstore.domain.exceptions.AggregationRootException
 import nom.brunokarpo.drugstore.domain.exceptions.InactiveDrugstoreException
 import nom.brunokarpo.drugstore.domain.exceptions.InvalidControlledMedicamentQuantityException
 import nom.brunokarpo.drugstore.domain.exceptions.InvalidMedicamentQuantityException
@@ -36,7 +37,7 @@ class Drugstore private constructor(
 		return stock.getMedicamentQuantity(medicamentId)
 	}
 
-	@Throws(InactiveDrugstoreException::class, InvalidMedicamentQuantityException::class, MaxReplacementRequestReachedException::class, MedicamentDiscontinuedException::class)
+	@Throws(AggregationRootException::class)
 	fun requestReplacement(medicament: Medicament, quantity: Int): ReplacementOrder {
 		if (status.isInactive()) {
 			throw InactiveDrugstoreException()
