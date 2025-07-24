@@ -1,6 +1,7 @@
 package nom.brunokarpo.drugstore.application.usecases.impl
 
 import nom.brunokarpo.drugstore.application.gateways.DistributionCenterGateway
+import nom.brunokarpo.drugstore.application.gateways.EventNotifier
 import nom.brunokarpo.drugstore.application.repositories.DrugstoreRepository
 import nom.brunokarpo.drugstore.application.repositories.MedicamentRepository
 import nom.brunokarpo.drugstore.application.usecases.NullabilityUseCase
@@ -10,7 +11,8 @@ import java.util.UUID
 class RequestReplacementOrderUseCase(
 	private val drugstoreRepository: DrugstoreRepository,
 	private val medicamentRepository: MedicamentRepository,
-	private val distributionCenterGateway: DistributionCenterGateway
+	private val distributionCenterGateway: DistributionCenterGateway,
+	private val eventNotifier: EventNotifier
 ) : NullabilityUseCase<RequestReplacementOrderUseCase.Input> {
 
 	override fun execute(input: Input) {
@@ -22,7 +24,8 @@ class RequestReplacementOrderUseCase(
 		val drugstore = drugstoreRepository.ofId(input.drugstoreId)
 		val medicament = medicamentRepository.ofId(input.medicamentId)
 
-		drugstore!!.requestReplacement(medicament!!, input.quantity)
+		drugstore.requestReplacement(medicament, input.quantity)
+		drugstore.events.forEach { eventNotifier.notify(it) }
 	}
 
 	data class Input(val drugstoreId: UUID, val medicamentId: UUID, val quantity: Int)
