@@ -10,6 +10,7 @@
   <name>drugstores</name>
   <modules>
     <module>domain</module>
+      <module>application</module>
   </modules>
 
   <properties>
@@ -19,6 +20,22 @@
     <kotlin.version>2.1.10</kotlin.version>
     <mockk-jvm.version>1.13.13</mockk-jvm.version>
   </properties>
+
+  <dependencyManagement>
+    <dependencies>
+      <dependency>
+        <groupId>nom.brunokarpo.drugstore</groupId>
+        <artifactId>domain</artifactId>
+        <version>1.0-SNAPSHOT</version>
+      </dependency>
+
+      <dependency>
+        <groupId>nom.brunokarpo.drugstore</groupId>
+        <artifactId>application</artifactId>
+        <version>1.0-SNAPSHOT</version>
+      </dependency>
+    </dependencies>
+  </dependencyManagement>
 
   <dependencies>
     <dependency>
