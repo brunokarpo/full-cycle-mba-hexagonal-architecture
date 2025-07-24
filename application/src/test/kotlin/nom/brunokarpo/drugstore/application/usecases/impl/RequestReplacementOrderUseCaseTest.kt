@@ -2,11 +2,10 @@ package nom.brunokarpo.drugstore.application.usecases.impl
 
 import io.mockk.every
 import io.mockk.mockk
-import io.mockk.verify
 import io.mockk.verifyAll
-import nom.brunokarpo.drugstore.application.repositories.DrugstoreRepository
 import nom.brunokarpo.drugstore.application.gateways.DistributionCenterGateway
 import nom.brunokarpo.drugstore.application.gateways.EventNotifier
+import nom.brunokarpo.drugstore.application.repositories.DrugstoreRepository
 import nom.brunokarpo.drugstore.application.repositories.MedicamentRepository
 import nom.brunokarpo.drugstore.application.repositories.ReplacementOrderRepository
 import nom.brunokarpo.drugstore.application.repositories.exceptions.DrugstoreNotFoundException
@@ -16,6 +15,7 @@ import nom.brunokarpo.drugstore.domain.Drugstore
 import nom.brunokarpo.drugstore.domain.Medicament
 import nom.brunokarpo.drugstore.domain.ReplacementOrder
 import nom.brunokarpo.drugstore.domain.events.ReplacementOrderGenerated
+import nom.brunokarpo.drugstore.domain.exceptions.AggregationRootException
 import org.junit.jupiter.api.Assertions.assertEquals
 import org.junit.jupiter.api.BeforeEach
 import org.junit.jupiter.api.Test
@@ -104,7 +104,6 @@ class RequestReplacementOrderUseCaseTest {
 			quantity = 30
 		)
 
-
 		val exception = assertThrows<MedicamentNotAvailableInDistributionCenterException> {
 			useCase.execute(input)
 		}
@@ -161,5 +160,40 @@ class RequestReplacementOrderUseCaseTest {
 		assertThrows<MedicamentNotFoundException> {
 			useCase.execute(input)
 		}
+	}
+
+	@Test
+	fun `should throw exception when drugstores request replacement order throws aggregation exception`() {
+		// given
+		val drugstoreId = UUID.randomUUID()
+		val medicamentId = UUID.randomUUID()
+		val quantity = 30
+		val aggregationRootExceptionMessage = "message"
+
+		val medicamentMock = mockk<Medicament>()
+		every { medicamentRepository.ofId(medicamentId) } returns medicamentMock
+
+		val aggregationException = object : AggregationRootException(aggregationRootExceptionMessage) {}
+		val drugstoreMock = mockk<Drugstore>(relaxed = true) {
+			every { requestReplacement(medicamentMock, quantity) } throws aggregationException
+		}
+		every { drugstoreRepository.ofId(drugstoreId) } returns drugstoreMock
+
+		every {
+			distributionCenterGateway.isMedicamentAvailable(medicamentId, quantity)
+		} returns true
+
+		// when
+		val input = RequestReplacementOrderUseCase.Input(
+			drugstoreId = drugstoreId,
+			medicamentId = medicamentId,
+			quantity = 30
+		)
+
+		val exception = assertThrows<AggregationRootException> {
+			useCase.execute(input)
+		}
+
+		assertEquals(aggregationRootExceptionMessage, exception.message)
 	}
 }
