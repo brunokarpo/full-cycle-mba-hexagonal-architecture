@@ -1,6 +1,6 @@
 package nom.brunokarpo.drugstore.domain
 
-import nom.brunokarpo.drugstore.domain.commons.Entity
+import nom.brunokarpo.drugstore.domain.commons.AggregationRoot
 import java.time.ZonedDateTime
 import java.util.UUID
 
@@ -11,7 +11,7 @@ class ReplacementOrder private constructor(
 	val quantity: Int,
 	val status: ReplacementOrderStatus,
 	val createdAt: ZonedDateTime
-) : Entity {
+) : AggregationRoot() {
 
 	companion object {
 		fun create(id: UUID = UUID.randomUUID(),

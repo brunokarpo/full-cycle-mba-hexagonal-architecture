@@ -3,15 +3,18 @@ package nom.brunokarpo.drugstore.application.usecases.impl
 import io.mockk.every
 import io.mockk.mockk
 import io.mockk.verify
+import io.mockk.verifyAll
 import nom.brunokarpo.drugstore.application.repositories.DrugstoreRepository
 import nom.brunokarpo.drugstore.application.gateways.DistributionCenterGateway
 import nom.brunokarpo.drugstore.application.gateways.EventNotifier
 import nom.brunokarpo.drugstore.application.repositories.MedicamentRepository
+import nom.brunokarpo.drugstore.application.repositories.ReplacementOrderRepository
 import nom.brunokarpo.drugstore.application.repositories.exceptions.DrugstoreNotFoundException
 import nom.brunokarpo.drugstore.application.repositories.exceptions.MedicamentNotFoundException
 import nom.brunokarpo.drugstore.application.usecases.exceptions.MedicamentNotAvailableInDistributionCenterException
 import nom.brunokarpo.drugstore.domain.Drugstore
 import nom.brunokarpo.drugstore.domain.Medicament
+import nom.brunokarpo.drugstore.domain.ReplacementOrder
 import nom.brunokarpo.drugstore.domain.events.ReplacementOrderGenerated
 import org.junit.jupiter.api.Assertions.assertEquals
 import org.junit.jupiter.api.BeforeEach
@@ -23,6 +26,7 @@ class RequestReplacementOrderUseCaseTest {
 
 	private lateinit var drugstoreRepository: DrugstoreRepository
 	private lateinit var medicamentRepository: MedicamentRepository
+	private lateinit var replacementOrderRepository: ReplacementOrderRepository
 	private lateinit var distributionCenterGateway: DistributionCenterGateway
 	private lateinit var eventNotifier: EventNotifier
 
@@ -32,11 +36,13 @@ class RequestReplacementOrderUseCaseTest {
 	fun setUp() {
 		drugstoreRepository = mockk(relaxed = true)
 		medicamentRepository = mockk(relaxed = true)
+		replacementOrderRepository = mockk(relaxed = true)
 		distributionCenterGateway = mockk(relaxed = true)
 		eventNotifier = mockk(relaxed = true)
 		useCase = RequestReplacementOrderUseCase(
 			drugstoreRepository = drugstoreRepository,
 			medicamentRepository = medicamentRepository,
+			replacementOrderRepository = replacementOrderRepository,
 			distributionCenterGateway = distributionCenterGateway,
 			eventNotifier = eventNotifier
 		)
@@ -49,10 +55,16 @@ class RequestReplacementOrderUseCaseTest {
 		val medicamentId = UUID.randomUUID()
 		val quantity = 30
 
-		val drugstoreMock = mockk<Drugstore>(relaxed = true)
-		every { drugstoreRepository.ofId(drugstoreId) } returns drugstoreMock
 		val medicamentMock = mockk<Medicament>()
 		every { medicamentRepository.ofId(medicamentId) } returns medicamentMock
+
+		val replacementOrder = mockk<ReplacementOrder>(relaxed = true)
+		val replacementOrderGeneratedEvent = mockk<ReplacementOrderGenerated>()
+		val drugstoreMock = mockk<Drugstore>(relaxed = true) {
+			every {events} returns listOf(replacementOrderGeneratedEvent)
+			every { requestReplacement(medicamentMock, quantity) } returns replacementOrder
+		}
+		every { drugstoreRepository.ofId(drugstoreId) } returns drugstoreMock
 
 		every {
 			distributionCenterGateway.isMedicamentAvailable(medicamentId, quantity)
@@ -67,7 +79,12 @@ class RequestReplacementOrderUseCaseTest {
 		useCase.execute(input)
 
 		// then
-		verify(exactly = 1) { drugstoreMock.requestReplacement(medicamentMock, quantity) }
+		verifyAll {
+			// save a generated replacement order
+			replacementOrderRepository.save(replacementOrder)
+			// notify replacement order generation
+			eventNotifier.notify(replacementOrderGeneratedEvent)
+		}
 	}
 
 	@Test
@@ -94,37 +111,6 @@ class RequestReplacementOrderUseCaseTest {
 
 		// then
 		assertEquals("Medicament not available in distribution center", exception.message)
-	}
-
-	@Test
-	fun `should notify distribution center when replacement order is created`() {
-		// given
-		val drugstoreId = UUID.randomUUID()
-		val medicamentId = UUID.randomUUID()
-		val quantity = 30
-
-		val replacementOrderGeneratedEvent = mockk<ReplacementOrderGenerated>()
-		val drugstoreMock = mockk<Drugstore>(relaxed = true) {
-			every {events} returns listOf(replacementOrderGeneratedEvent)
-		}
-		every { drugstoreRepository.ofId(drugstoreId) } returns drugstoreMock
-		val medicamentMock = mockk<Medicament>()
-		every { medicamentRepository.ofId(medicamentId) } returns medicamentMock
-
-		every {
-			distributionCenterGateway.isMedicamentAvailable(medicamentId, quantity)
-		} returns true
-
-		// when
-		val input = RequestReplacementOrderUseCase.Input(
-			drugstoreId = drugstoreId,
-			medicamentId = medicamentId,
-			quantity = 30
-		)
-		useCase.execute(input)
-
-		// then
-		verify(exactly = 1) { eventNotifier.notify(replacementOrderGeneratedEvent) }
 	}
 
 	@Test

@@ -36,6 +36,7 @@ class Drugstore private constructor(
 		return stock.getMedicamentQuantity(medicamentId)
 	}
 
+	@Throws(InactiveDrugstoreException::class, InvalidMedicamentQuantityException::class, MaxReplacementRequestReachedException::class, MedicamentDiscontinuedException::class)
 	fun requestReplacement(medicament: Medicament, quantity: Int): ReplacementOrder {
 		if (status.isInactive()) {
 			throw InactiveDrugstoreException()
