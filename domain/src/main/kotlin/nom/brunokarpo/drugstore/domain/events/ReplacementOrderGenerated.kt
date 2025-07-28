@@ -10,14 +10,14 @@ class ReplacementOrderGenerated (
 ) : Event {
 
 	override val aggregateId: UUID
-		get() = replacementOrder.drugstore.id
+		get() = replacementOrder.drugstoreId
 	override val version: Long
 		get() = 1L
 	override val occurredOn: ZonedDateTime
 		get() = replacementOrder.createdAt
 
 	val id = replacementOrder.id
-	val medicamentId = replacementOrder.medicament.id
+	val medicamentId = replacementOrder.medicamentId
 	val quantity = replacementOrder.quantity
 
 

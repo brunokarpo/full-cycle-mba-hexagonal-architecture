@@ -21,8 +21,8 @@ class DrugstoreRequestReplacementTest {
 
 		val replacementOrder = drugstore.requestReplacement(medicament, 10)
 
-		assertEquals(replacementOrder.drugstore, drugstore)
-		assertEquals(replacementOrder.medicament, medicament)
+		assertEquals(replacementOrder.drugstoreId, drugstore.id)
+		assertEquals(replacementOrder.medicamentId, medicament.id)
 		assertEquals(replacementOrder.quantity, 10)
 		assertEquals(replacementOrder.status, ReplacementOrderStatus.REQUESTED)
 	}
