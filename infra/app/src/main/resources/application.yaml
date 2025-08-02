@@ -1,0 +1,5 @@
+spring:
+  datasource:
+    url: jdbc:postgresql://localhost:5432/drugstore-db
+    username: drugstore-app
+    password: drugstore-app
