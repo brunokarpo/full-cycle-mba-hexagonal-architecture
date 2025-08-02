@@ -5,7 +5,7 @@ import nom.brunokarpo.drugstore.application.gateways.EventNotifier
 import nom.brunokarpo.drugstore.application.repositories.DrugstoreRepository
 import nom.brunokarpo.drugstore.application.repositories.MedicamentRepository
 import nom.brunokarpo.drugstore.application.repositories.ReplacementOrderRepository
-import nom.brunokarpo.drugstore.application.usecases.NullabilityUseCase
+import nom.brunokarpo.drugstore.application.usecases.UnitUseCase
 import nom.brunokarpo.drugstore.application.usecases.exceptions.MedicamentNotAvailableInDistributionCenterException
 import java.util.UUID
 
@@ -15,7 +15,7 @@ class RequestReplacementOrderUseCase(
 	private val replacementOrderRepository: ReplacementOrderRepository,
 	private val distributionCenterGateway: DistributionCenterGateway,
 	private val eventNotifier: EventNotifier
-) : NullabilityUseCase<RequestReplacementOrderUseCase.Input> {
+) : UnitUseCase<RequestReplacementOrderUseCase.Input> {
 
 	override fun execute(input: Input) {
 		val isAvailable = distributionCenterGateway.isMedicamentAvailable(input.medicamentId, input.quantity)
